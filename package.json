@@ -1,0 +1,42 @@
+{
+  "name": "x-obscured",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "A Web Component that obscures inline text with animated WebGL noise",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/x-obscured.js"
+    }
+  },
+  "main": "./dist/x-obscured.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "sideEffects": true,
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build && tsc",
+    "typecheck": "tsc --noEmit",
+    "lint": "biome check src/",
+    "lint:fix": "biome check --write src/",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "prepublishOnly": "npm run build"
+  },
+  "keywords": [
+    "web-component",
+    "spoiler",
+    "webgl",
+    "text-obscure",
+    "custom-element"
+  ],
+  "license": "MIT",
+  "devDependencies": {
+    "@biomejs/biome": "^2.4.9",
+    "typescript": "^6.0.2",
+    "vite": "^8.0.3",
+    "vitest": "^4.1.2"
+  }
+}

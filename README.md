@@ -1,0 +1,83 @@
+# `<x-obscured>`
+
+A Web Component that obscures inline text with animated WebGL noise.
+
+- Works inline, supports multi-line and text wrapping
+- Framework-agnostic, zero dependencies
+- Click-to-reveal with programmatic API
+- Customizable density, speed, and color
+
+## Install
+
+```bash
+npm install x-obscured
+```
+
+Or use a CDN:
+
+```html
+<script type="module" src="https://unpkg.com/x-obscured"></script>
+```
+
+## Usage
+
+```html
+<script type="module">
+  import "x-obscured";
+</script>
+
+<p>The password is <x-obscured>hunter2</x-obscured> — don't share it.</p>
+```
+
+Just wrap any inline text. The component preserves layout and renders animated noise over it.
+
+## Attributes
+
+| Attribute | Type   | Default | Description                          |
+| --------- | ------ | ------- | ------------------------------------ |
+| `density` | number | `1`     | Noise density multiplier             |
+| `speed`   | number | `1`     | Animation speed multiplier           |
+| `color`   | string | —       | Override color (inherits from parent) |
+
+```html
+<x-obscured density="2" speed="0.5" color="#e87c5b">secret</x-obscured>
+```
+
+## JavaScript API
+
+```js
+const el = document.querySelector("x-obscured");
+
+el.reveal(); // show the text
+el.hide();   // re-obscure the text
+```
+
+### Events
+
+| Event    | Fired when          |
+| -------- | ------------------- |
+| `reveal` | Text becomes visible |
+| `hide`   | Text becomes hidden  |
+
+## How it works
+
+The text stays in the DOM but is rendered transparent. A `<canvas>` is overlaid on top, and a GPU shader draws animated particles that obscure the content. The component figures out where each line of text is and only draws noise in those areas. Everything runs on the GPU, so it's fast and smooth.
+
+## Development
+
+```bash
+pnpm install
+pnpm dev          # Vite dev server with demo page
+pnpm build        # Library build (ESM + IIFE + types)
+pnpm test         # Vitest
+pnpm typecheck    # tsc --noEmit
+pnpm lint         # Biome
+```
+
+## Browser support
+
+Requires WebGL 1.0. Works in all modern browsers (Chrome, Firefox, Safari, Edge).
+
+## License
+
+MIT

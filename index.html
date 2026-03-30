@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>x-obscured — Demo</title>
+  <script type="module" src="/src/index.ts"></script>
+  <style>
+    :root {
+      --bg: #0f0f0f;
+      --fg: #e8e8e8;
+      --muted: #888;
+      --accent: #6c63ff;
+      --surface: #1a1a1a;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      line-height: 1.6;
+      padding: 3rem 1.5rem;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      font-size: 2rem;
+      margin-bottom: 0.25rem;
+    }
+
+    h1 span {
+      color: var(--accent);
+      font-family: "SF Mono", "Fira Code", monospace;
+      font-weight: 400;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      margin-bottom: 3rem;
+      font-size: 0.95rem;
+    }
+
+    section {
+      margin-bottom: 2.5rem;
+    }
+
+    section h2 {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 0.75rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border-radius: 12px;
+      padding: 1.5rem;
+      font-size: 1.05rem;
+    }
+
+    .card + .card { margin-top: 1rem; }
+
+    .card p + p { margin-top: 0.75rem; }
+
+    x-obscured {
+      cursor: pointer;
+    }
+
+    .controls {
+      margin-top: 2rem;
+      display: flex;
+      gap: 0.75rem;
+    }
+
+    button {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 0.5rem 1.25rem;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+
+    button:hover { opacity: 0.85; }
+
+    .note {
+      color: var(--muted);
+      font-size: 0.82rem;
+      margin-top: 1.5rem;
+    }
+
+    .big-text {
+      font-size: 1.6rem;
+      font-weight: 600;
+    }
+
+    .colored { color: #e87c5b; }
+  </style>
+</head>
+<body>
+  <h1>&lt;<span>x-obscured</span>&gt;</h1>
+  <p class="subtitle">A Web Component that obscures inline text with animated WebGL noise. Click any spoiler to reveal it.</p>
+
+  <!-- Short inline -->
+  <section>
+    <h2>Short inline</h2>
+    <div class="card">
+      <p>The password is <x-obscured>hunter2</x-obscured> — don't share it.</p>
+    </div>
+  </section>
+
+  <!-- Multi-word -->
+  <section>
+    <h2>Multi-word spoiler</h2>
+    <div class="card">
+      <p>The winner of the competition was <x-obscured>definitely not who you'd expect</x-obscured>.</p>
+    </div>
+  </section>
+
+  <!-- Long / wrapping -->
+  <section>
+    <h2>Long wrapping text</h2>
+    <div class="card">
+      <p>In the final chapter, <x-obscured>the protagonist discovers that the mysterious stranger was their long-lost sibling, and the treasure map actually led to their childhood home all along, which was a twist nobody saw coming</x-obscured>. It was quite the ending.</p>
+    </div>
+  </section>
+
+  <!-- Slice of a paragraph -->
+  <section>
+    <h2>Mid-paragraph spoiler</h2>
+    <div class="card">
+      <p>
+        The research team published their findings last Tuesday.
+        According to the paper, <x-obscured>the new compound showed a 94% efficacy rate in clinical trials, far exceeding the 60% threshold needed for approval</x-obscured>.
+        The pharmaceutical industry responded with cautious optimism.
+      </p>
+    </div>
+  </section>
+
+  <!-- Multiple spoilers in one block -->
+  <section>
+    <h2>Multiple spoilers</h2>
+    <div class="card">
+      <p>
+        Name: <x-obscured>John Doe</x-obscured> &nbsp;·&nbsp;
+        Phone: <x-obscured>+1 (555) 012-3456</x-obscured> &nbsp;·&nbsp;
+        SSN: <x-obscured>123-45-6789</x-obscured>
+      </p>
+    </div>
+  </section>
+
+  <!-- Custom attributes -->
+  <section>
+    <h2>Custom density &amp; speed</h2>
+    <div class="card">
+      <p>Slow &amp; sparse: <x-obscured density="0.5" speed="0.3">gentle secret</x-obscured></p>
+      <p>Fast &amp; dense: <x-obscured density="2" speed="3">chaotic secret</x-obscured></p>
+    </div>
+  </section>
+
+  <!-- Custom color -->
+  <section>
+    <h2>Inherits parent color</h2>
+    <div class="card">
+      <p class="colored">This paragraph is orange, so the spoiler <x-obscured>matches the color automatically</x-obscured>.</p>
+    </div>
+  </section>
+
+  <!-- Large text -->
+  <section>
+    <h2>Large text</h2>
+    <div class="card big-text">
+      <p>The answer is <x-obscured>forty-two</x-obscured>.</p>
+    </div>
+  </section>
+
+  <!-- Controls -->
+  <section>
+    <h2>Programmatic control</h2>
+    <div class="card">
+      <p>API key: <x-obscured id="api-spoiler">sk-abc123def456ghi789</x-obscured></p>
+      <div class="controls">
+        <button id="btn-reveal">reveal()</button>
+        <button id="btn-hide">hide()</button>
+      </div>
+    </div>
+  </section>
+
+  <p class="note">Click any spoiler to toggle it. Uses a single &lt;canvas&gt; per instance with GPU-side masking.</p>
+
+  <script type="module">
+    // Click-to-toggle for all spoilers
+    document.querySelectorAll('x-obscured').forEach(el => {
+      el.addEventListener('click', () => {
+        if (el.hasAttribute('revealed')) {
+          el.hide();
+        } else {
+          el.reveal();
+        }
+      });
+    });
+
+    // Programmatic buttons
+    const spoiler = document.getElementById('api-spoiler');
+    document.getElementById('btn-reveal').addEventListener('click', () => spoiler.reveal());
+    document.getElementById('btn-hide').addEventListener('click', () => spoiler.hide());
+  </script>
+</body>
+</html>

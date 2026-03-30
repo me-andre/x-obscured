@@ -1,0 +1,200 @@
+import { extractNormalizedRects } from "./geometry";
+import { Renderer } from "./renderer";
+
+const STYLES = /* css */ `
+:host {
+  display: inline;
+  position: relative;
+  cursor: pointer;
+}
+
+:host([revealed]) .content {
+  color: inherit;
+}
+
+:host([revealed]) canvas {
+  display: none;
+}
+
+.content {
+  color: transparent;
+}
+
+canvas {
+  position: absolute;
+  top: 0;
+  pointer-events: none;
+  border-radius: 4px;
+}
+`;
+
+function parseColor(raw: string): [number, number, number] {
+	const ctx = document.createElement("canvas").getContext("2d");
+	if (!ctx) return [0.53, 0.53, 0.53]; // fallback gray
+	ctx.fillStyle = raw;
+	const hex = ctx.fillStyle; // always returns #rrggbb
+	return [
+		Number.parseInt(hex.slice(1, 3), 16) / 255,
+		Number.parseInt(hex.slice(3, 5), 16) / 255,
+		Number.parseInt(hex.slice(5, 7), 16) / 255,
+	];
+}
+
+function getInheritedColor(el: Element): string {
+	return getComputedStyle(el).color || "#888888";
+}
+
+export class XObscured extends HTMLElement {
+	static observedAttributes = ["density", "speed", "color"];
+
+	private canvas!: HTMLCanvasElement;
+	private contentEl!: HTMLSpanElement;
+	private renderer: Renderer | null = null;
+	private rafId = 0;
+	private startTime = 0;
+	private resizeObserver: ResizeObserver | null = null;
+	private mutationObserver: MutationObserver | null = null;
+	private isRevealed = false;
+
+	// Cached uniforms
+	private density = 1;
+	private speed = 1;
+	private color: [number, number, number] | null = null;
+
+	connectedCallback(): void {
+		if (!this.shadowRoot) {
+			const shadow = this.attachShadow({ mode: "open" });
+
+			const style = document.createElement("style");
+			style.textContent = STYLES;
+			shadow.appendChild(style);
+
+			this.contentEl = document.createElement("span");
+			this.contentEl.className = "content";
+			this.contentEl.appendChild(document.createElement("slot"));
+			shadow.appendChild(this.contentEl);
+
+			this.canvas = document.createElement("canvas");
+			shadow.appendChild(this.canvas);
+		}
+
+		this.readAttributes();
+		this.startTime = performance.now() / 1000;
+
+		try {
+			this.renderer = new Renderer(this.canvas);
+		} catch {
+			// WebGL unavailable — content stays hidden but at least it's in the DOM
+			return;
+		}
+
+		this.resizeObserver = new ResizeObserver(() => {});
+		this.resizeObserver.observe(this);
+
+		this.mutationObserver = new MutationObserver(() => {});
+		this.mutationObserver.observe(this, {
+			childList: true,
+			characterData: true,
+			subtree: true,
+		});
+
+		this.loop();
+	}
+
+	disconnectedCallback(): void {
+		cancelAnimationFrame(this.rafId);
+		this.resizeObserver?.disconnect();
+		this.mutationObserver?.disconnect();
+		this.renderer?.destroy();
+		this.renderer = null;
+	}
+
+	attributeChangedCallback(): void {
+		this.readAttributes();
+	}
+
+	/** Reveal the spoiler text. */
+	reveal(): void {
+		if (this.isRevealed) return;
+		this.isRevealed = true;
+		this.setAttribute("revealed", "");
+		cancelAnimationFrame(this.rafId);
+		this.dispatchEvent(new CustomEvent("reveal", { bubbles: true }));
+	}
+
+	/** Re-hide the text. */
+	hide(): void {
+		if (!this.isRevealed) return;
+		this.isRevealed = false;
+		this.removeAttribute("revealed");
+		this.startTime = performance.now() / 1000;
+		if (this.renderer) this.loop();
+		this.dispatchEvent(new CustomEvent("hide", { bubbles: true }));
+	}
+
+	/** Toggle between revealed/hidden. */
+	toggle(): void {
+		this.isRevealed ? this.reveal() : this.hide();
+	}
+
+	// --- Private ---
+
+	private readAttributes(): void {
+		const d = this.getAttribute("density");
+		if (d != null) this.density = Math.max(0.1, Number.parseFloat(d) || 1);
+
+		const s = this.getAttribute("speed");
+		if (s != null) this.speed = Math.max(0.1, Number.parseFloat(s) || 1);
+
+		const c = this.getAttribute("color");
+		this.color = c ? parseColor(c) : null;
+	}
+
+	private loop = (): void => {
+		if (this.isRevealed || !this.renderer) return;
+
+		this.rafId = requestAnimationFrame(this.loop);
+
+		const { rects, bounds } = extractNormalizedRects(this);
+
+		if (bounds.width === 0 || bounds.height === 0) return;
+
+		// For inline elements that wrap, the CSS containing block spans from the
+		// first inline box's left to the last inline box's right — which is narrower
+		// than the full bounding rect when text starts/ends mid-line. A negative left
+		// offset expands the canvas to cover the true union of all line fragments.
+		const clientRects = this.getClientRects();
+		if (clientRects.length > 1) {
+			const firstLeft = clientRects[0].left;
+			this.canvas.style.left = `${bounds.left - firstLeft}px`;
+		} else {
+			this.canvas.style.left = "0";
+		}
+
+		// Canvas is a replaced element — CSS auto width/height resolve to the
+		// intrinsic size (the pixel buffer), not the containing block. We must
+		// set dimensions explicitly to match the measured element bounds.
+		this.canvas.style.width = `${bounds.width}px`;
+		this.canvas.style.height = `${bounds.height}px`;
+
+		const dpr = window.devicePixelRatio || 1;
+		const cssRect = this.canvas.getBoundingClientRect();
+		const pxW = Math.round(cssRect.width * dpr);
+		const pxH = Math.round(cssRect.height * dpr);
+		if (this.canvas.width !== pxW || this.canvas.height !== pxH) {
+			this.canvas.width = pxW;
+			this.canvas.height = pxH;
+		}
+
+		const resolvedColor = this.color ?? parseColor(getInheritedColor(this.parentElement ?? this));
+
+		this.renderer.render({
+			resolution: [this.canvas.width, this.canvas.height],
+			time: performance.now() / 1000 - this.startTime,
+			density: this.density,
+			speed: this.speed,
+			rects,
+			color: resolvedColor,
+		});
+	};
+}
