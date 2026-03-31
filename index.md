@@ -70,22 +70,8 @@ export default function Obscured({
   children: ReactNode;
   revealed?: boolean;
 }) {
-  const ref = useRef<XObscured | null>(null);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) {
-      return;
-    }
-    if (revealed) {
-      el.reveal();
-    } else {
-      el.obscure();
-    }
-  }, [revealed]);
-
   return (
-    <x-obscured ref={ref}>
+    <x-obscured {...(revealed ? { revealed: "" } : {})}>
       {children}
     </x-obscured>
   );
