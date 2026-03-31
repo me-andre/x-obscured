@@ -1,5 +1,7 @@
 # `<x-obscured>`
 
+[Live Demo](https://me-andre.github.io/x-obscured/)
+
 A "shimmer spoiler" Web Component that obscures inline text with animated WebGL noise.  
 *Works in React, Vue, Angular — you name it — even **plain HTML**!*
 
@@ -28,9 +30,12 @@ Or use a CDN:
 </script>
 
 <p>
-  The winner was <x-obscured>definitely not who you'd expect</x-obscured> — to everyone's surprise.
+  The winner was <x-obscured>definitely not who you'd expect</x-obscured>
+  — to everyone's surprise.
 </p>
 ```
+
+Just wrap any inline text. The component preserves layout and renders animated noise over it.
 
 ### React TLDR
 
@@ -68,8 +73,6 @@ export default function Obscured({
   );
 }
 ```
-
-Just wrap any inline text. The component preserves layout and renders animated noise over it.
 
 ## Attributes
 

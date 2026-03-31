@@ -1,0 +1,18 @@
+title: "<x-obscured>"
+description: "A shimmer spoiler Web Component that obscures inline text with animated WebGL noise."
+
+exclude:
+  - src
+  - dist
+  - node_modules
+  - demo.html
+  - vite.config.ts
+  - tsconfig.json
+  - biome.json
+  - package.json
+  - package-lock.json
+  - pnpm-lock.yaml
+  - "*.tsbuildinfo"
+  - .pnpm-store
+  - Gemfile
+  - Gemfile.lock

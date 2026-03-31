@@ -16,7 +16,7 @@
   ],
   "sideEffects": true,
   "scripts": {
-    "dev": "vite",
+    "dev": "vite --open /demo.html",
     "build": "tsc --noEmit && vite build && tsc",
     "typecheck": "tsc --noEmit",
     "lint": "biome check src/",

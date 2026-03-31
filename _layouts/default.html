@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ page.title | default: site.title }}</title>
+  <meta name="description" content="{{ site.description }}" />
+  <meta property="og:title" content="{{ page.title | default: site.title }}" />
+  <meta property="og:description" content="{{ site.description }}" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://me-andre.github.io/x-obscured/" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="{{ page.title | default: site.title }}" />
+  <meta name="twitter:description" content="{{ site.description }}" />
+  <script type="module" src="https://unpkg.com/x-obscured"></script>
+  <style>
+    :root {
+      --bg: #0f0f0f;
+      --fg: #e8e8e8;
+      --muted: #888;
+      --accent: #6c63ff;
+      --surface: #1a1a1a;
+      --code-bg: #161616;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      line-height: 1.7;
+      padding: 3rem 1.5rem;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    h1, h2, h3 { margin-top: 2rem; margin-bottom: 0.75rem; }
+    h1 { font-size: 2rem; }
+    h2 { font-size: 1.4rem; border-bottom: 1px solid #222; padding-bottom: 0.4rem; }
+    h3 { font-size: 1.1rem; }
+
+    p { margin-bottom: 0.75rem; }
+
+    ul, ol { margin: 0.5rem 0 1rem 1.5rem; }
+    li { margin-bottom: 0.25rem; }
+
+    code {
+      font-family: "SF Mono", "Fira Code", "Cascadia Code", monospace;
+      font-size: 0.88em;
+      background: var(--code-bg);
+      padding: 0.15em 0.4em;
+      border-radius: 4px;
+    }
+
+    pre {
+      background: var(--code-bg);
+      border-radius: 8px;
+      padding: 1rem 1.25rem;
+      overflow-x: auto;
+      margin: 0.75rem 0 1.25rem;
+      line-height: 1.5;
+    }
+
+    pre code {
+      background: none;
+      padding: 0;
+      font-size: 0.85em;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0.75rem 0 1.25rem;
+      font-size: 0.92em;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 0.5rem 0.75rem;
+      border-bottom: 1px solid #222;
+    }
+
+    th { color: var(--muted); font-weight: 600; }
+
+    hr { border: none; border-top: 1px solid #222; margin: 2rem 0; }
+
+    em { color: var(--muted); }
+
+    x-obscured { cursor: pointer; }
+
+    .site-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid #222;
+    }
+
+    .site-header a { color: var(--muted); font-size: 0.85rem; }
+    .site-header a:hover { color: var(--fg); }
+
+    .site-footer {
+      margin-top: 3rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid #222;
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <span></span>
+    <a href="https://github.com/me-andre/x-obscured">GitHub</a>
+  </header>
+
+  <main>
+    {{ content }}
+  </main>
+
+  <footer class="site-footer">
+    MIT License
+  </footer>
+
+  <script>
+    document.querySelectorAll('x-obscured').forEach(function(el) {
+      el.addEventListener('click', function() {
+        if (el.hasAttribute('revealed')) {
+          el.obscure();
+        } else {
+          el.reveal();
+        }
+      });
+    });
+  </script>
+</body>
+</html>
