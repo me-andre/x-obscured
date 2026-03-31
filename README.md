@@ -90,8 +90,9 @@ Just wrap any inline text. The component preserves layout and renders animated n
 ```js
 const el = document.querySelector("x-obscured");
 
-el.reveal(); // show the text
-el.hide();   // re-obscure the text
+el.reveal();  // reveal the content
+el.obscure(); // obscure the content
+el.toggle();  // toggle between revealed/obscured
 ```
 
 ### Events
@@ -99,8 +100,8 @@ el.hide();   // re-obscure the text
 
 | Event    | Fired when           |
 | -------- | -------------------- |
-| `reveal` | Text becomes visible |
-| `hide`   | Text becomes hidden  |
+| `reveal`  | Content becomes visible  |
+| `obscure` | Content becomes obscured |
 
 
 ## How it works

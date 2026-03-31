@@ -122,19 +122,19 @@ export class XObscured extends HTMLElement {
 		this.dispatchEvent(new CustomEvent("reveal", { bubbles: true }));
 	}
 
-	/** Re-hide the text. */
-	hide(): void {
+	/** Re-obscure the text. */
+	obscure(): void {
 		if (!this.isRevealed) return;
 		this.isRevealed = false;
 		this.removeAttribute("revealed");
 		this.startTime = performance.now() / 1000;
 		if (this.renderer) this.loop();
-		this.dispatchEvent(new CustomEvent("hide", { bubbles: true }));
+		this.dispatchEvent(new CustomEvent("obscure", { bubbles: true }));
 	}
 
-	/** Toggle between revealed/hidden. */
+	/** Toggle between revealed/obscured. */
 	toggle(): void {
-		this.isRevealed ? this.reveal() : this.hide();
+		this.isRevealed ? this.reveal() : this.obscure();
 	}
 
 	// --- Private ---

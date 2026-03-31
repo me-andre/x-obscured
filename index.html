@@ -187,7 +187,7 @@
       <p>API key: <x-obscured id="api-spoiler">sk-abc123def456ghi789</x-obscured></p>
       <div class="controls">
         <button id="btn-reveal">reveal()</button>
-        <button id="btn-hide">hide()</button>
+        <button id="btn-hide">obscure()</button>
       </div>
     </div>
   </section>
@@ -199,7 +199,7 @@
     document.querySelectorAll('x-obscured').forEach(el => {
       el.addEventListener('click', () => {
         if (el.hasAttribute('revealed')) {
-          el.hide();
+          el.obscure();
         } else {
           el.reveal();
         }
@@ -209,7 +209,7 @@
     // Programmatic buttons
     const spoiler = document.getElementById('api-spoiler');
     document.getElementById('btn-reveal').addEventListener('click', () => spoiler.reveal());
-    document.getElementById('btn-hide').addEventListener('click', () => spoiler.hide());
+    document.getElementById('btn-hide').addEventListener('click', () => spoiler.obscure());
   </script>
 </body>
 </html>
