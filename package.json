@@ -26,11 +26,17 @@
     "prepublishOnly": "npm run build"
   },
   "keywords": [
-    "web-component",
+    "shimmer",
     "spoiler",
+    "obscured",
+    "hidden-text",
+    "blur",
+    "noise",
+    "web-component",
+    "custom-element",
     "webgl",
-    "text-obscure",
-    "custom-element"
+    "shader",
+    "animation"
   ],
   "license": "MIT",
   "devDependencies": {

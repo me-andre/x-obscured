@@ -1,13 +1,14 @@
 # `<x-obscured>`
 
-A Web Component that obscures inline text with animated WebGL noise.
+A "shimmer spoiler" Web Component that obscures inline text with animated WebGL noise.  
+*Works in React, Vue, Angular — you name it — even **plain HTML**!*
 
-- Works inline, supports multi-line and text wrapping
+- Supports multi-line and text wrapping
 - Framework-agnostic, zero dependencies
 - Click-to-reveal with programmatic API
 - Customizable density, speed, and color
 
-## Install
+## Installing
 
 ```bash
 npm install x-obscured
@@ -26,18 +27,59 @@ Or use a CDN:
   import "x-obscured";
 </script>
 
-<p>The password is <x-obscured>hunter2</x-obscured> — don't share it.</p>
+<p>
+  The winner was <x-obscured>definitely not who you'd expect</x-obscured> — to everyone's surprise.
+</p>
+```
+
+### React TLDR
+
+```typescript
+import "x-obscured";
+import type { XObscured } from "x-obscured";
+import type { ReactNode } from "react";
+import { useEffect, useRef } from "react";
+
+export default function Obscured({
+  children,
+  revealed = false,
+}: {
+  children: ReactNode;
+  revealed?: boolean;
+}) {
+  const ref = useRef<XObscured | null>(null);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) {
+      return;
+    }
+    if (revealed) {
+      el.reveal();
+    } else {
+      el.hide();
+    }
+  }, [revealed]);
+
+  return (
+    <x-obscured ref={ref}>
+      {children}
+    </x-obscured>
+  );
+}
 ```
 
 Just wrap any inline text. The component preserves layout and renders animated noise over it.
 
 ## Attributes
 
-| Attribute | Type   | Default | Description                          |
-| --------- | ------ | ------- | ------------------------------------ |
-| `density` | number | `1`     | Noise density multiplier             |
-| `speed`   | number | `1`     | Animation speed multiplier           |
+
+| Attribute | Type   | Default | Description                           |
+| --------- | ------ | ------- | ------------------------------------- |
+| `density` | number | `1`     | Noise density multiplier              |
+| `speed`   | number | `1`     | Animation speed multiplier            |
 | `color`   | string | —       | Override color (inherits from parent) |
+
 
 ```html
 <x-obscured density="2" speed="0.5" color="#e87c5b">secret</x-obscured>
@@ -54,10 +96,12 @@ el.hide();   // re-obscure the text
 
 ### Events
 
-| Event    | Fired when          |
-| -------- | ------------------- |
+
+| Event    | Fired when           |
+| -------- | -------------------- |
 | `reveal` | Text becomes visible |
 | `hide`   | Text becomes hidden  |
+
 
 ## How it works
 
