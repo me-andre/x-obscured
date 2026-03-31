@@ -54,6 +54,8 @@ export class XObscured extends HTMLElement {
 	private startTime = 0;
 	private resizeObserver: ResizeObserver | null = null;
 	private mutationObserver: MutationObserver | null = null;
+	private intersectionObserver: IntersectionObserver | null = null;
+	private isVisible = true;
 	private isRevealed = false;
 
 	// Cached uniforms
@@ -98,6 +100,15 @@ export class XObscured extends HTMLElement {
 			subtree: true,
 		});
 
+		this.intersectionObserver = new IntersectionObserver(
+			([entry]) => {
+				this.isVisible = entry.isIntersecting;
+				if (this.isVisible && !this.isRevealed) this.loop();
+			},
+			{ threshold: 0 },
+		);
+		this.intersectionObserver.observe(this);
+
 		this.loop();
 	}
 
@@ -105,6 +116,7 @@ export class XObscured extends HTMLElement {
 		cancelAnimationFrame(this.rafId);
 		this.resizeObserver?.disconnect();
 		this.mutationObserver?.disconnect();
+		this.intersectionObserver?.disconnect();
 		this.renderer?.destroy();
 		this.renderer = null;
 	}
@@ -151,7 +163,7 @@ export class XObscured extends HTMLElement {
 	}
 
 	private loop = (): void => {
-		if (this.isRevealed || !this.renderer) return;
+		if (this.isRevealed || !this.renderer || !this.isVisible) return;
 
 		this.rafId = requestAnimationFrame(this.loop);
 
