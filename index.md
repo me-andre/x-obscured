@@ -80,7 +80,7 @@ export default function Obscured({
     if (revealed) {
       el.reveal();
     } else {
-      el.hide();
+      el.obscure();
     }
   }, [revealed]);
 
