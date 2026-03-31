@@ -1,8 +1,8 @@
 {
   "name": "x-obscured",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
-  "description": "A Web Component that obscures inline text with animated WebGL noise",
+  "description": "A shimmer spoiler Web Component that obscures inline text with animated WebGL noise",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
