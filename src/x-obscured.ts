@@ -1,11 +1,10 @@
 import { extractNormalizedRects } from "./geometry";
 import { Renderer } from "./renderer";
 
-const STYLES = /* css */ `
+const STYLES = `
 :host {
   display: inline;
   position: relative;
-  cursor: pointer;
 }
 
 :host([revealed]) .content {
@@ -23,7 +22,6 @@ const STYLES = /* css */ `
 canvas {
   position: absolute;
   top: 0;
-  pointer-events: none;
   border-radius: 4px;
 }
 `;
