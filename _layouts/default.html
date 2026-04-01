@@ -137,6 +137,16 @@
         }
       });
     });
+
+    var resizeBtn = document.getElementById('btn-resize');
+    if (resizeBtn) {
+      resizeBtn.addEventListener('click', function() {
+        var demo = document.getElementById('resize-demo');
+        var collapsed = demo.style.width === '50%';
+        demo.style.width = collapsed ? '100%' : '50%';
+        resizeBtn.textContent = collapsed ? 'Collapse \u2194' : 'Expand \u2194';
+      });
+    }
   </script>
 </body>
 </html>

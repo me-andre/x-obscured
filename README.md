@@ -98,6 +98,18 @@ el.toggle();  // toggle between revealed/obscured
 
 The text stays in the DOM but is rendered transparent. A `<canvas>` is overlaid on top, and a GPU shader draws animated particles that obscure the content. The component figures out where each line of text is and only draws noise in those areas. Everything runs on the GPU, so it's fast and smooth.
 
+### Tuning
+
+```js
+import { XObscured } from "x-obscured";
+
+// Component's layout gets automatically updated on resize, mutation, and font load.
+// However, as a failsafe it also forces layout update every 2 seconds.
+// This number can be tweaked by setting this constant:
+// Default: 2000
+XObscured.MEASURE_INTERVAL_MS = 5000;
+```
+
 ## Development
 
 ```bash

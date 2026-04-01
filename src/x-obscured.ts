@@ -54,7 +54,7 @@ function getInheritedColor(el: Element): string {
 
 export class XObscured extends HTMLElement {
 	static observedAttributes = ["revealed", "density", "speed", "color", "expand"];
-	private static readonly MEASURE_INTERVAL = 120;
+	static MEASURE_INTERVAL_MS = 2000;
 
 	private canvas!: HTMLCanvasElement;
 	private contentEl!: HTMLSpanElement;
@@ -62,7 +62,7 @@ export class XObscured extends HTMLElement {
 	private renderer: Renderer | null = null;
 	private rafId = 0;
 	private startTime = 0;
-	private frameCount = 0;
+	private lastMeasureTime = 0;
 	private resizeObserver: ResizeObserver | null = null;
 	private mutationObserver: MutationObserver | null = null;
 	private intersectionObserver: IntersectionObserver | null = null;
@@ -258,7 +258,7 @@ export class XObscured extends HTMLElement {
 		this.cachedResolution = [this.canvas.width, this.canvas.height];
 		this.cachedColor = this.color ?? parseColor(getInheritedColor(this.parentElement ?? this));
 		this.cachedCornerRadius = expand * dpr * 1.5;
-		this.frameCount = 0;
+		this.lastMeasureTime = performance.now();
 
 		// Render immediately so a canvas resize (which clears the pixel buffer)
 		// doesn't produce a blank frame before the next rAF tick.
@@ -287,7 +287,7 @@ export class XObscured extends HTMLElement {
 
 		this.rafId = requestAnimationFrame(this.loop);
 
-		if (++this.frameCount >= XObscured.MEASURE_INTERVAL) {
+		if (performance.now() - this.lastMeasureTime >= XObscured.MEASURE_INTERVAL_MS) {
 			this.measure();
 		}
 

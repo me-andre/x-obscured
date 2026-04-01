@@ -30,6 +30,11 @@ Slow & sparse: <x-obscured density="0.5" speed="0.3">gentle secret</x-obscured> 
 
 <p style="color: #e87c5b;">This paragraph is orange, so the spoiler <x-obscured>matches the color automatically</x-obscured>.</p>
 
+<div id="resize-demo" style="width: 100%; transition: width 0.6s ease;">
+The treasure was buried under <x-obscured>the old oak tree behind the library, three paces north of the stone bench, exactly where the map said it would be</x-obscured>. Nobody would have guessed.
+</div>
+<button id="btn-resize" style="margin-top: .5em;">Collapse ↔</button>
+
 ## Installing
 
 ```bash
@@ -92,7 +97,7 @@ export default function Obscured({
 
 
 ```html
-<x-obscured density="2" speed="0.5" color="#e87c5b">secret</x-obscured>
+<x-obscured density="2" speed="0.5" color="#e87c5b" expand="4px">secret</x-obscured>
 ```
 
 ## JavaScript API
@@ -117,6 +122,18 @@ el.toggle();  // toggle between revealed/obscured
 ## How it works
 
 The text stays in the DOM but is rendered transparent. A `<canvas>` is overlaid on top, and a GPU shader draws animated particles that obscure the content. The component figures out where each line of text is and only draws noise in those areas. Everything runs on the GPU, so it's fast and smooth.
+
+### Tuning
+
+```js
+import { XObscured } from "x-obscured";
+
+// Component's layout gets automatically updated on resize, mutation, and font load.
+// However, as a failsafe it also forces layout update every 2 seconds.
+// This number can be tweaked by setting this constant:
+// Default: 2000
+XObscured.MEASURE_INTERVAL_MS = 5000;
+```
 
 ## Browser support
 

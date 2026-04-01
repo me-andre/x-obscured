@@ -199,6 +199,17 @@
     </div>
   </section>
 
+  <!-- Animated resize -->
+  <section>
+    <h2>CSS transition resize</h2>
+    <div class="card" id="resize-demo" style="width: 100%; transition: width 0.6s ease;">
+      <p>The treasure was buried under <x-obscured>the old oak tree behind the library, three paces north of the stone bench, exactly where the map said it would be</x-obscured>. Nobody would have guessed.</p>
+      <div class="controls">
+        <button id="btn-resize">Collapse ↔</button>
+      </div>
+    </div>
+  </section>
+
   <!-- Controls -->
   <section>
     <h2>Programmatic control</h2>
@@ -231,6 +242,14 @@
     document.getElementById('btn-reveal').addEventListener('click', () => spoiler.reveal());
     document.getElementById('btn-hide').addEventListener('click', () => spoiler.obscure());
     document.getElementById('btn-toggle').addEventListener('click', () => spoiler.toggle());
+
+    // Resize demo
+    document.getElementById('btn-resize').addEventListener('click', function() {
+      const demo = document.getElementById('resize-demo');
+      const collapsed = demo.style.width === '50%';
+      demo.style.width = collapsed ? '100%' : '50%';
+      this.textContent = collapsed ? 'Collapse \u2194' : 'Expand \u2194';
+    });
   </script>
 </body>
 </html>
