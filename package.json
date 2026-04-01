@@ -1,6 +1,6 @@
 {
   "name": "x-obscured",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "type": "module",
   "description": "A shimmer spoiler Web Component that obscures inline text with animated WebGL noise",
   "exports": {
@@ -38,6 +38,14 @@
     "shader",
     "animation"
   ],
+  "homepage": "https://me-andre.github.io/x-obscured/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/me-andre/x-obscured.git"
+  },
+  "bugs": {
+    "url": "https://github.com/me-andre/x-obscured/issues"
+  },
   "license": "MIT",
   "devDependencies": {
     "@biomejs/biome": "^2.4.9",
