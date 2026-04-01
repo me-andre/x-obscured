@@ -1,3 +1,4 @@
+import type { NormalizedRect } from "./geometry";
 import { extractNormalizedRects } from "./geometry";
 import { Renderer } from "./renderer";
 
@@ -53,6 +54,7 @@ function getInheritedColor(el: Element): string {
 
 export class XObscured extends HTMLElement {
 	static observedAttributes = ["revealed", "density", "speed", "color", "expand"];
+	private static readonly MEASURE_INTERVAL = 120;
 
 	private canvas!: HTMLCanvasElement;
 	private contentEl!: HTMLSpanElement;
@@ -60,16 +62,23 @@ export class XObscured extends HTMLElement {
 	private renderer: Renderer | null = null;
 	private rafId = 0;
 	private startTime = 0;
+	private frameCount = 0;
 	private resizeObserver: ResizeObserver | null = null;
 	private mutationObserver: MutationObserver | null = null;
 	private intersectionObserver: IntersectionObserver | null = null;
 	private isVisible = true;
 
-	// Cached uniforms
+	// Attribute-driven values
 	private density = 1;
 	private speed = 1;
 	private color: [number, number, number] | null = null;
 	private expandCss = ".25em";
+
+	// Measured from DOM
+	private cachedRects: NormalizedRect[] = [];
+	private cachedResolution: [number, number] = [0, 0];
+	private cachedColor: [number, number, number] = [0.53, 0.53, 0.53];
+	private cachedCornerRadius = 0;
 
 	connectedCallback(): void {
 		if (!this.shadowRoot) {
@@ -102,10 +111,12 @@ export class XObscured extends HTMLElement {
 			return;
 		}
 
-		this.resizeObserver = new ResizeObserver(() => {});
-		this.resizeObserver.observe(this);
+		this.resizeObserver = new ResizeObserver(() => this.measure());
+		if (this.parentElement) {
+			this.resizeObserver.observe(this.parentElement);
+		}
 
-		this.mutationObserver = new MutationObserver(() => {});
+		this.mutationObserver = new MutationObserver(() => this.measure());
 		this.mutationObserver.observe(this, {
 			childList: true,
 			characterData: true,
@@ -116,6 +127,7 @@ export class XObscured extends HTMLElement {
 			([entry]) => {
 				this.isVisible = entry.isIntersecting;
 				if (this.isVisible && !this.isRevealed()) {
+					this.measure();
 					this.loop();
 				}
 			},
@@ -123,6 +135,9 @@ export class XObscured extends HTMLElement {
 		);
 		this.intersectionObserver.observe(this);
 
+		document.fonts.ready.then(() => this.measure());
+
+		this.measure();
 		if (!this.isRevealed()) {
 			this.loop();
 		}
@@ -139,13 +154,17 @@ export class XObscured extends HTMLElement {
 
 	attributeChangedCallback(name: string, oldValue: string | null, newValue: string | null): void {
 		this.readAttributes();
-		if (name === "revealed" && oldValue !== newValue && this.isConnected) {
+		if (!this.isConnected) {
+			return;
+		}
+		if (name === "revealed" && oldValue !== newValue) {
 			if (this.isRevealed()) {
 				this.handleReveal();
 			} else {
 				this.handleObscure();
 			}
 		}
+		this.measure();
 	}
 
 	/** Reveal the spoiler text. */
@@ -200,13 +219,7 @@ export class XObscured extends HTMLElement {
 		}
 	}
 
-	private loop = (): void => {
-		if (this.isRevealed() || !this.renderer || !this.isVisible) {
-			return;
-		}
-
-		this.rafId = requestAnimationFrame(this.loop);
-
+	private measure(): void {
 		// Resolve expand from any CSS unit to pixels via a hidden probe element.
 		this.expandProbe.style.width = this.expandCss;
 		const expand = this.expandProbe.getBoundingClientRect().width;
@@ -228,32 +241,56 @@ export class XObscured extends HTMLElement {
 		this.canvas.style.left = `${leftOffset}px`;
 		this.canvas.style.top = `${-expand}px`;
 
-		// Canvas is a replaced element — CSS auto width/height resolve to the
-		// intrinsic size (the pixel buffer), not the containing block. We must
-		// set dimensions explicitly to match the measured element bounds.
-		this.canvas.style.width = `${bounds.width + expand * 2}px`;
-		this.canvas.style.height = `${bounds.height + expand * 2}px`;
+		const canvasW = bounds.width + expand * 2;
+		const canvasH = bounds.height + expand * 2;
+		this.canvas.style.width = `${canvasW}px`;
+		this.canvas.style.height = `${canvasH}px`;
 
 		const dpr = window.devicePixelRatio || 1;
-		const cssRect = this.canvas.getBoundingClientRect();
-		const pxW = Math.round(cssRect.width * dpr);
-		const pxH = Math.round(cssRect.height * dpr);
+		const pxW = Math.round(canvasW * dpr);
+		const pxH = Math.round(canvasH * dpr);
 		if (this.canvas.width !== pxW || this.canvas.height !== pxH) {
 			this.canvas.width = pxW;
 			this.canvas.height = pxH;
 		}
 
-		const resolvedColor = this.color ?? parseColor(getInheritedColor(this.parentElement ?? this));
+		this.cachedRects = rects;
+		this.cachedResolution = [this.canvas.width, this.canvas.height];
+		this.cachedColor = this.color ?? parseColor(getInheritedColor(this.parentElement ?? this));
+		this.cachedCornerRadius = expand * dpr * 1.5;
+		this.frameCount = 0;
 
-		const dprExpand = expand * dpr;
+		// Render immediately so a canvas resize (which clears the pixel buffer)
+		// doesn't produce a blank frame before the next rAF tick.
+		this.render();
+	}
+
+	private render(): void {
+		if (!this.renderer || this.isRevealed()) {
+			return;
+		}
 		this.renderer.render({
-			resolution: [this.canvas.width, this.canvas.height],
+			resolution: this.cachedResolution,
 			time: performance.now() / 1000 - this.startTime,
 			density: this.density,
 			speed: this.speed,
-			rects,
-			color: resolvedColor,
-			cornerRadius: dprExpand * 1.5,
+			rects: this.cachedRects,
+			color: this.cachedColor,
+			cornerRadius: this.cachedCornerRadius,
 		});
+	}
+
+	private loop = (): void => {
+		if (this.isRevealed() || !this.renderer || !this.isVisible) {
+			return;
+		}
+
+		this.rafId = requestAnimationFrame(this.loop);
+
+		if (++this.frameCount >= XObscured.MEASURE_INTERVAL) {
+			this.measure();
+		}
+
+		this.render();
 	};
 }
