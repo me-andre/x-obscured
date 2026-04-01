@@ -35,20 +35,22 @@ export class Renderer {
 			preserveDrawingBuffer: false,
 		});
 
-		if (!gl) throw new Error("WebGL not supported");
+		if (!gl) {
+			throw new Error("WebGL not supported");
+		}
 		this.gl = gl;
 
 		this.program = this.createProgram(VERTEX_SHADER, FRAGMENT_SHADER);
 		gl.useProgram(this.program);
 
 		this.uniforms = {
-			resolution: this.loc("u_resolution"),
-			time: this.loc("u_time"),
-			density: this.loc("u_density"),
-			speed: this.loc("u_speed"),
-			rects: this.loc("u_rects"),
-			rectCount: this.loc("u_rectCount"),
-			color: this.loc("u_color"),
+			resolution: this.getUniformLocation("u_resolution"),
+			time: this.getUniformLocation("u_time"),
+			density: this.getUniformLocation("u_density"),
+			speed: this.getUniformLocation("u_speed"),
+			rects: this.getUniformLocation("u_rects"),
+			rectCount: this.getUniformLocation("u_rectCount"),
+			color: this.getUniformLocation("u_color"),
 		};
 
 		this.setupQuad();
@@ -84,10 +86,12 @@ export class Renderer {
 
 	// --- Private ---
 
-	private loc(name: string): WebGLUniformLocation {
-		const l = this.gl.getUniformLocation(this.program, name);
-		if (!l) throw new Error(`Uniform "${name}" not found`);
-		return l;
+	private getUniformLocation(name: string): WebGLUniformLocation {
+		const location = this.gl.getUniformLocation(this.program, name);
+		if (!location) {
+			throw new Error(`Uniform "${name}" not found`);
+		}
+		return location;
 	}
 
 	private setupQuad(): void {
@@ -106,7 +110,9 @@ export class Renderer {
 		const vs = this.compileShader(gl.VERTEX_SHADER, vsSrc);
 		const fs = this.compileShader(gl.FRAGMENT_SHADER, fsSrc);
 		const program = gl.createProgram();
-		if (!program) throw new Error("Failed to create WebGL program");
+		if (!program) {
+			throw new Error("Failed to create WebGL program");
+		}
 		gl.attachShader(program, vs);
 		gl.attachShader(program, fs);
 		gl.linkProgram(program);
@@ -125,7 +131,9 @@ export class Renderer {
 	private compileShader(type: number, source: string): WebGLShader {
 		const { gl } = this;
 		const shader = gl.createShader(type);
-		if (!shader) throw new Error(`Failed to create shader (type ${type})`);
+		if (!shader) {
+			throw new Error(`Failed to create shader (type ${type})`);
+		}
 		gl.shaderSource(shader, source);
 		gl.compileShader(shader);
 

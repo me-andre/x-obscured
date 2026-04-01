@@ -30,7 +30,9 @@ canvas {
 
 function parseColor(raw: string): [number, number, number] {
 	const ctx = document.createElement("canvas").getContext("2d");
-	if (!ctx) return [0.53, 0.53, 0.53]; // fallback gray
+	if (!ctx) {
+		return [0.53, 0.53, 0.53]; // fallback gray
+	}
 	ctx.fillStyle = raw;
 	const hex = ctx.fillStyle; // always returns #rrggbb
 	return [
@@ -45,7 +47,7 @@ function getInheritedColor(el: Element): string {
 }
 
 export class XObscured extends HTMLElement {
-	static observedAttributes = ["density", "speed", "color"];
+	static observedAttributes = ["revealed", "density", "speed", "color"];
 
 	private canvas!: HTMLCanvasElement;
 	private contentEl!: HTMLSpanElement;
@@ -56,7 +58,6 @@ export class XObscured extends HTMLElement {
 	private mutationObserver: MutationObserver | null = null;
 	private intersectionObserver: IntersectionObserver | null = null;
 	private isVisible = true;
-	private isRevealed = false;
 
 	// Cached uniforms
 	private density = 1;
@@ -103,13 +104,17 @@ export class XObscured extends HTMLElement {
 		this.intersectionObserver = new IntersectionObserver(
 			([entry]) => {
 				this.isVisible = entry.isIntersecting;
-				if (this.isVisible && !this.isRevealed) this.loop();
+				if (this.isVisible && !this.isRevealed()) {
+					this.loop();
+				}
 			},
 			{ threshold: 0 },
 		);
 		this.intersectionObserver.observe(this);
 
-		this.loop();
+		if (!this.isRevealed()) {
+			this.loop();
+		}
 	}
 
 	disconnectedCallback(): void {
@@ -121,55 +126,76 @@ export class XObscured extends HTMLElement {
 		this.renderer = null;
 	}
 
-	attributeChangedCallback(): void {
+	attributeChangedCallback(name: string, oldValue: string | null, newValue: string | null): void {
 		this.readAttributes();
+		if (name === "revealed" && oldValue !== newValue && this.isConnected) {
+			if (this.isRevealed()) {
+				this.handleReveal();
+			} else {
+				this.handleObscure();
+			}
+		}
 	}
 
 	/** Reveal the spoiler text. */
 	reveal(): void {
-		if (this.isRevealed) return;
-		this.isRevealed = true;
-		this.setAttribute("revealed", "");
-		cancelAnimationFrame(this.rafId);
-		this.dispatchEvent(new CustomEvent("reveal", { bubbles: true }));
+		this.setAttribute("revealed", "revealed");
 	}
 
 	/** Re-obscure the text. */
 	obscure(): void {
-		if (!this.isRevealed) return;
-		this.isRevealed = false;
 		this.removeAttribute("revealed");
-		this.startTime = performance.now() / 1000;
-		if (this.renderer) this.loop();
-		this.dispatchEvent(new CustomEvent("obscure", { bubbles: true }));
 	}
 
 	/** Toggle between revealed/obscured. */
 	toggle(): void {
-		this.isRevealed ? this.reveal() : this.obscure();
+		this.isRevealed() ? this.obscure() : this.reveal();
+	}
+
+	private isRevealed(): boolean {
+		return this.hasAttribute("revealed");
+	}
+
+	private handleReveal(): void {
+		cancelAnimationFrame(this.rafId);
+		this.dispatchEvent(new CustomEvent("reveal", { bubbles: true }));
+	}
+
+	private handleObscure(): void {
+		this.startTime = performance.now() / 1000;
+		this.loop();
+		this.dispatchEvent(new CustomEvent("obscure", { bubbles: true }));
 	}
 
 	// --- Private ---
 
 	private readAttributes(): void {
 		const d = this.getAttribute("density");
-		if (d != null) this.density = Math.max(0.1, Number.parseFloat(d) || 1);
+		if (d != null) {
+			this.density = Math.max(0.1, Number.parseFloat(d) || 1);
+		}
 
 		const s = this.getAttribute("speed");
-		if (s != null) this.speed = Math.max(0.1, Number.parseFloat(s) || 1);
+		if (s != null) {
+			this.speed = Math.max(0.1, Number.parseFloat(s) || 1);
+		}
 
 		const c = this.getAttribute("color");
 		this.color = c ? parseColor(c) : null;
 	}
 
 	private loop = (): void => {
-		if (this.isRevealed || !this.renderer || !this.isVisible) return;
+		if (this.isRevealed() || !this.renderer || !this.isVisible) {
+			return;
+		}
 
 		this.rafId = requestAnimationFrame(this.loop);
 
 		const { rects, bounds } = extractNormalizedRects(this);
 
-		if (bounds.width === 0 || bounds.height === 0) return;
+		if (bounds.width === 0 || bounds.height === 0) {
+			return;
+		}
 
 		// For inline elements that wrap, the CSS containing block spans from the
 		// first inline box's left to the last inline box's right — which is narrower
