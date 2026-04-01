@@ -82,12 +82,12 @@ float particleLayer(vec2 px, float cellSize, float t, float seed) {
       float rate = 1.8 + hash(neighbor * 1.137 + seed) * 2.4;
 
       float pulse = sin(t * rate + phase) * 0.5 + 0.5;
-      pulse = pulse * pulse;
+      pulse = 1.0 - (1.0 - pulse) * (1.0 - pulse);
 
       vec2 diff = local - dotPos - vec2(float(dx), float(dy));
       float dist = length(diff);
 
-      float radius = 0.42 + hash(neighbor + seed + 33.3) * 0.15;
+      float radius = 0.3 + hash(neighbor + seed + 33.3) * 0.05;
       float dot = smoothstep(radius, radius * 0.15, dist);
 
       accum += dot * pulse;
@@ -100,15 +100,15 @@ float particleLayer(vec2 px, float cellSize, float t, float seed) {
 void main() {
   float t = u_time * u_speed;
 
-  float cellSize = 6.0 / u_density;
+  float cellSize = 9.0 / u_density;
 
-  float p1 = particleLayer(gl_FragCoord.xy, cellSize, t, 0.0);
-  float p2 = particleLayer(gl_FragCoord.xy, cellSize * 1.7, t * 0.8, 100.0);
+  float p1 = particleLayer(gl_FragCoord.xy, cellSize, t * 0.9, 0.0);
+  float p2 = particleLayer(gl_FragCoord.xy, cellSize * 1.1, t * 0.7, 100.0);
   float p3 = particleLayer(gl_FragCoord.xy, cellSize * 0.6, t * 1.3, 200.0);
 
-  float brightness = clamp(p1 * 0.6 + p2 * 0.4 + p3 * 0.3, 0.0, 1.0);
+  float brightness = clamp(p1 + p2 * 0.4 + p3 * 0.3, 0.0, 1.0);
 
-  if (brightness < 0.001) discard;
+  if (brightness < 0.2) discard;
 
   vec3 color = u_color * brightness;
   gl_FragColor = vec4(color, brightness);
