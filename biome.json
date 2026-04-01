@@ -10,7 +10,10 @@
 		"rules": {
 			"recommended": true,
 			"correctness": {
-				"noUnusedVariables": "warn"
+				"noUnusedVariables": "error"
+			},
+			"style": {
+				"useBlockStatements": "error"
 			}
 		}
 	}
