@@ -7,9 +7,13 @@ export interface NormalizedRect {
 
 /**
  * Extract line-fragment rectangles from an inline element and normalize
- * them relative to the element's bounding box.
+ * them relative to the element's bounding box, optionally expanded by
+ * `expand` pixels on each side so dots near edges aren't clipped by the canvas.
  */
-export function extractNormalizedRects(element: Element): {
+export function extractNormalizedRects(
+	element: Element,
+	expand = 0,
+): {
 	rects: NormalizedRect[];
 	bounds: DOMRect;
 } {
@@ -20,14 +24,17 @@ export function extractNormalizedRects(element: Element): {
 		return { rects: [], bounds };
 	}
 
+	const totalW = bounds.width + expand * 2;
+	const totalH = bounds.height + expand * 2;
+
 	const rects: NormalizedRect[] = [];
 	for (let i = 0; i < clientRects.length; i++) {
 		const r = clientRects[i];
 		rects.push({
-			x: (r.left - bounds.left) / bounds.width,
-			y: (r.top - bounds.top) / bounds.height,
-			w: r.width / bounds.width,
-			h: r.height / bounds.height,
+			x: (r.left - bounds.left + expand) / totalW,
+			y: (r.top - bounds.top + expand) / totalH,
+			w: r.width / totalW,
+			h: r.height / totalH,
 		});
 	}
 

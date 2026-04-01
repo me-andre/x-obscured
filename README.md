@@ -62,16 +62,17 @@ export default function Obscured({
 ## Attributes
 
 
-| Attribute  | Type    | Default | Description                           |
-| ---------- | ------- | ------- | ------------------------------------- |
-| `revealed` | boolean | —       | Set to anything to reveal             |
-| `density`  | number  | `1`     | Noise density multiplier              |
-| `speed`    | number  | `1`     | Animation speed multiplier            |
-| `color`    | string  | —       | Override color (inherits from parent) |
+| Attribute  | Type    | Default | Description                                                                         |
+| ---------- | ------- | ------- | ----------------------------------------------------------------------------------- |
+| `revealed` | boolean | —       | Set to anything to reveal                                                           |
+| `density`  | number  | `1`     | Noise density multiplier                                                            |
+| `speed`    | number  | `1`     | Animation speed multiplier                                                          |
+| `color`    | string  | —       | Override color (inherits from parent)                                               |
+| `expand`   | string  | `.25em` | Expands the render area beyond the text bounds by the given amount in any CSS units |
 
 
 ```html
-<x-obscured density="2" speed="0.5" color="#e87c5b">secret</x-obscured>
+<x-obscured density="2" speed="0.5" color="#e87c5b" expand="4px">secret</x-obscured>
 ```
 
 ## JavaScript API

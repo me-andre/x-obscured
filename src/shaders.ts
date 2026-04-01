@@ -17,6 +17,7 @@ uniform float u_speed;
 uniform vec4 u_rects[${MAX_RECTS}];
 uniform int u_rectCount;
 uniform vec3 u_color;
+uniform float u_cornerRadius;
 
 // --- Hash (cheap pseudo-random from cell coordinate) ---
 
@@ -32,26 +33,29 @@ vec2 hash2(vec2 p) {
   );
 }
 
-// --- Rect checks ---
+// --- Rounded rect SDF (pixel space) ---
 
-// Point-in-rects test for dot centers (no rounding — binary spawn decision)
-bool insideRects(vec2 uv) {
+float roundedRectSDF(vec2 p, vec2 center, vec2 halfSize, float r) {
+  vec2 d = abs(p - center) - halfSize + r;
+  return length(max(d, 0.0)) - r;
+}
+
+// Point-in-rounded-rects test (pixel space, gl_FragCoord convention)
+bool insideRects(vec2 px) {
   for (int i = 0; i < ${MAX_RECTS}; i++) {
     if (i >= u_rectCount) break;
     vec4 r = u_rects[i];
-    if (uv.x >= r.x && uv.x <= r.x + r.z &&
-        uv.y >= r.y && uv.y <= r.y + r.w) {
+    vec2 center = vec2(
+      (r.x + r.z * 0.5) * u_resolution.x,
+      (1.0 - r.y - r.w * 0.5) * u_resolution.y
+    );
+    vec2 halfSize = vec2(r.z * 0.5 * u_resolution.x, r.w * 0.5 * u_resolution.y);
+    float cr = min(u_cornerRadius, min(halfSize.x, halfSize.y));
+    if (roundedRectSDF(px, center, halfSize, cr) <= 0.0) {
       return true;
     }
   }
   return false;
-}
-
-// Pixel-to-UV conversion (flips Y to match DOM coords)
-vec2 pxToUV(vec2 px) {
-  vec2 uv = px / u_resolution;
-  uv.y = 1.0 - uv.y;
-  return uv;
 }
 
 // --- Particle layer ---
@@ -71,9 +75,8 @@ float particleLayer(vec2 px, float cellSize, float t, float seed) {
 
       vec2 dotPos = rnd;
 
-      // Dot center in pixel space → UV, check against rects
       vec2 dotCenterPx = (neighbor + dotPos) * cellSize;
-      if (!insideRects(pxToUV(dotCenterPx))) continue;
+      if (!insideRects(dotCenterPx)) continue;
 
       float phase = hash(neighbor * 0.731 + seed) * 6.2832;
       float rate = 1.8 + hash(neighbor * 1.137 + seed) * 2.4;
@@ -95,9 +98,6 @@ float particleLayer(vec2 px, float cellSize, float t, float seed) {
 }
 
 void main() {
-  vec2 uv = gl_FragCoord.xy / u_resolution;
-  uv.y = 1.0 - uv.y;
-
   float t = u_time * u_speed;
 
   float cellSize = 6.0 / u_density;

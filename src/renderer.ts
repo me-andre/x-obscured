@@ -9,6 +9,7 @@ export interface RendererUniforms {
 	speed: number;
 	rects: NormalizedRect[];
 	color: [number, number, number];
+	cornerRadius: number;
 }
 
 interface UniformLocations {
@@ -19,6 +20,7 @@ interface UniformLocations {
 	rects: WebGLUniformLocation;
 	rectCount: WebGLUniformLocation;
 	color: WebGLUniformLocation;
+	cornerRadius: WebGLUniformLocation;
 }
 
 export class Renderer {
@@ -51,6 +53,7 @@ export class Renderer {
 			rects: this.getUniformLocation("u_rects"),
 			rectCount: this.getUniformLocation("u_rectCount"),
 			color: this.getUniformLocation("u_color"),
+			cornerRadius: this.getUniformLocation("u_cornerRadius"),
 		};
 
 		this.setupQuad();
@@ -67,6 +70,7 @@ export class Renderer {
 		gl.uniform1f(this.uniforms.density, u.density);
 		gl.uniform1f(this.uniforms.speed, u.speed);
 		gl.uniform3f(this.uniforms.color, u.color[0], u.color[1], u.color[2]);
+		gl.uniform1f(this.uniforms.cornerRadius, u.cornerRadius);
 
 		const count = Math.min(u.rects.length, MAX_RECTS);
 		gl.uniform1i(this.uniforms.rectCount, count);

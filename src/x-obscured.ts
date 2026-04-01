@@ -21,8 +21,15 @@ const STYLES = `
 
 canvas {
   position: absolute;
-  top: 0;
-  border-radius: 4px;
+  pointer-events: none;
+}
+
+.expand-probe {
+  display: block;
+  position: absolute;
+  visibility: hidden;
+  pointer-events: none;
+  height: 0;
 }
 `;
 
@@ -45,10 +52,11 @@ function getInheritedColor(el: Element): string {
 }
 
 export class XObscured extends HTMLElement {
-	static observedAttributes = ["revealed", "density", "speed", "color"];
+	static observedAttributes = ["revealed", "density", "speed", "color", "expand"];
 
 	private canvas!: HTMLCanvasElement;
 	private contentEl!: HTMLSpanElement;
+	private expandProbe!: HTMLDivElement;
 	private renderer: Renderer | null = null;
 	private rafId = 0;
 	private startTime = 0;
@@ -61,6 +69,7 @@ export class XObscured extends HTMLElement {
 	private density = 1;
 	private speed = 1;
 	private color: [number, number, number] | null = null;
+	private expandCss = ".25em";
 
 	connectedCallback(): void {
 		if (!this.shadowRoot) {
@@ -77,6 +86,10 @@ export class XObscured extends HTMLElement {
 
 			this.canvas = document.createElement("canvas");
 			shadow.appendChild(this.canvas);
+
+			this.expandProbe = document.createElement("div");
+			this.expandProbe.className = "expand-probe";
+			shadow.appendChild(this.expandProbe);
 		}
 
 		this.readAttributes();
@@ -168,18 +181,23 @@ export class XObscured extends HTMLElement {
 	// --- Private ---
 
 	private readAttributes(): void {
-		const d = this.getAttribute("density");
-		if (d != null) {
-			this.density = Math.max(0.1, Number.parseFloat(d) || 1);
+		const densityAttr = this.getAttribute("density");
+		if (densityAttr != null) {
+			this.density = Math.max(0.1, Number.parseFloat(densityAttr) || 1);
 		}
 
-		const s = this.getAttribute("speed");
-		if (s != null) {
-			this.speed = Math.max(0.1, Number.parseFloat(s) || 1);
+		const speedAttr = this.getAttribute("speed");
+		if (speedAttr != null) {
+			this.speed = Math.max(0.1, Number.parseFloat(speedAttr) || 1);
 		}
 
-		const c = this.getAttribute("color");
-		this.color = c ? parseColor(c) : null;
+		const colorAttr = this.getAttribute("color");
+		this.color = colorAttr ? parseColor(colorAttr) : null;
+
+		const expandAttr = this.getAttribute("expand");
+		if (expandAttr != null) {
+			this.expandCss = expandAttr;
+		}
 	}
 
 	private loop = (): void => {
@@ -189,7 +207,10 @@ export class XObscured extends HTMLElement {
 
 		this.rafId = requestAnimationFrame(this.loop);
 
-		const { rects, bounds } = extractNormalizedRects(this);
+		// Resolve expand from any CSS unit to pixels via a hidden probe element.
+		this.expandProbe.style.width = this.expandCss;
+		const expand = this.expandProbe.getBoundingClientRect().width;
+		const { rects, bounds } = extractNormalizedRects(this, expand);
 
 		if (bounds.width === 0 || bounds.height === 0) {
 			return;
@@ -200,18 +221,18 @@ export class XObscured extends HTMLElement {
 		// than the full bounding rect when text starts/ends mid-line. A negative left
 		// offset expands the canvas to cover the true union of all line fragments.
 		const clientRects = this.getClientRects();
+		let leftOffset = -expand;
 		if (clientRects.length > 1) {
-			const firstLeft = clientRects[0].left;
-			this.canvas.style.left = `${bounds.left - firstLeft}px`;
-		} else {
-			this.canvas.style.left = "0";
+			leftOffset += bounds.left - clientRects[0].left;
 		}
+		this.canvas.style.left = `${leftOffset}px`;
+		this.canvas.style.top = `${-expand}px`;
 
 		// Canvas is a replaced element — CSS auto width/height resolve to the
 		// intrinsic size (the pixel buffer), not the containing block. We must
 		// set dimensions explicitly to match the measured element bounds.
-		this.canvas.style.width = `${bounds.width}px`;
-		this.canvas.style.height = `${bounds.height}px`;
+		this.canvas.style.width = `${bounds.width + expand * 2}px`;
+		this.canvas.style.height = `${bounds.height + expand * 2}px`;
 
 		const dpr = window.devicePixelRatio || 1;
 		const cssRect = this.canvas.getBoundingClientRect();
@@ -224,6 +245,7 @@ export class XObscured extends HTMLElement {
 
 		const resolvedColor = this.color ?? parseColor(getInheritedColor(this.parentElement ?? this));
 
+		const dprExpand = expand * dpr;
 		this.renderer.render({
 			resolution: [this.canvas.width, this.canvas.height],
 			time: performance.now() / 1000 - this.startTime,
@@ -231,6 +253,7 @@ export class XObscured extends HTMLElement {
 			speed: this.speed,
 			rects,
 			color: resolvedColor,
+			cornerRadius: dprExpand * 1.5,
 		});
 	};
 }
