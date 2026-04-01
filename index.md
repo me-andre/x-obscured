@@ -24,6 +24,8 @@ In the final chapter, <x-obscured>the protagonist discovers that the mysterious 
 
 Name: <x-obscured>John Doe</x-obscured> · Phone: <x-obscured>+1 (555) 012-3456</x-obscured> · SSN: <x-obscured>123-45-6789</x-obscured>
 
+The respondent chose <x-obscured>A</x-obscured>, but the correct answer was <x-obscured>B</x-obscured>.
+
 Slow & sparse: <x-obscured density="0.5" speed="0.3">gentle secret</x-obscured> · Fast & dense: <x-obscured density="2" speed="3">chaotic secret</x-obscured>
 
 <p style="color: #e87c5b;">This paragraph is orange, so the spoiler <x-obscured>matches the color automatically</x-obscured>.</p>
