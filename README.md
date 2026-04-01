@@ -41,7 +41,6 @@ Just wrap any inline text. The component preserves layout and renders animated n
 
 ```typescript
 import "x-obscured";
-import type { XObscured } from "x-obscured";
 import type { ReactNode } from "react";
 import { useEffect, useRef } from "react";
 
@@ -53,7 +52,7 @@ export default function Obscured({
   revealed?: boolean;
 }) {
   return (
-    <x-obscured {...(revealed ? { revealed: "" } : {})}>
+    <x-obscured {...(revealed ? { revealed: "revealed" } : {})}>
       {children}
     </x-obscured>
   );
@@ -63,11 +62,12 @@ export default function Obscured({
 ## Attributes
 
 
-| Attribute | Type   | Default | Description                           |
-| --------- | ------ | ------- | ------------------------------------- |
-| `density` | number | `1`     | Noise density multiplier              |
-| `speed`   | number | `1`     | Animation speed multiplier            |
-| `color`   | string | —       | Override color (inherits from parent) |
+| Attribute  | Type    | Default | Description                           |
+| ---------- | ------- | ------- | ------------------------------------- |
+| `revealed` | boolean | —       | Set to anything to reveal             |
+| `density`  | number  | `1`     | Noise density multiplier              |
+| `speed`    | number  | `1`     | Animation speed multiplier            |
+| `color`    | string  | —       | Override color (inherits from parent) |
 
 
 ```html
