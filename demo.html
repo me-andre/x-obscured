@@ -188,6 +188,7 @@
       <div class="controls">
         <button id="btn-reveal">reveal()</button>
         <button id="btn-hide">obscure()</button>
+        <button id="btn-toggle">toggle()</button>
       </div>
     </div>
   </section>
@@ -210,6 +211,7 @@
     const spoiler = document.getElementById('api-spoiler');
     document.getElementById('btn-reveal').addEventListener('click', () => spoiler.reveal());
     document.getElementById('btn-hide').addEventListener('click', () => spoiler.obscure());
+    document.getElementById('btn-toggle').addEventListener('click', () => spoiler.toggle());
   </script>
 </body>
 </html>
